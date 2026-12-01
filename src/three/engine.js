@@ -1,5 +1,5 @@
-import * as THREE from 'three';
 import { gsap } from 'gsap';
+import { getRenderer } from './renderer.js';
 
 const scenes = {
   home: () => import('./scenes/home.js'),
@@ -31,18 +31,10 @@ export async function startEngine({ page, env, scroll }) {
 
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({
-      canvas,
-      alpha: true,
-      antialias: !env.lowPower,
-      powerPreference: 'high-performance',
-    });
+    renderer = getRenderer(canvas, env);
   } catch {
     return null;
   }
-  renderer.setClearColor(0x000000, 0);
-  const maxDpr = env.mobile || env.lowPower ? 1.5 : 2;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
 
   const { create } = await load();
   const api = create({ renderer, env });

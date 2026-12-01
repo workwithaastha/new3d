@@ -92,7 +92,7 @@ export function createSunflowerGeometry(detail = 'high') {
     const k = Math.sqrt((i + 0.5) / d.seeds);
     const x = Math.cos(i * GOLDEN_ANGLE) * k * 0.21;
     const y = Math.sin(i * GOLDEN_ANGLE) * k * 0.21;
-    const z = 0.035 + (1 - k * k) * 0.05;
+    const z = 0.035 + (1 - k * k) * 0.015;
     const seed = new THREE.OctahedronGeometry(0.019);
     seed.translate(x, y, z);
     add(seed, {
@@ -199,7 +199,7 @@ varying float vDepth;
 varying float vHeight;
 
 void main() {
-  vec3 n = normalize(vNormal) * (gl_FrontFacing ? 1.0 : -1.0);
+  vec3 n = normalize(vNormal);
   float light = 0.45 + 0.75 * abs(dot(n, normalize(vec3(0.35, 0.65, 0.68))));
   vec3 color = vColor * light;
   // Stem bases and back rows sink into the dark.
