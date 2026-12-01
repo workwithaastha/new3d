@@ -3,6 +3,12 @@ import assert from 'node:assert/strict';
 import { layoutField } from '../src/three/sunfield-layout.js';
 
 const desktop = () => layoutField({ count: 60, halfWidth: 9 });
+const phone = () => layoutField({ count: 25, halfWidth: 4.5 });
+// Both fields the intro builds, with the clear half width in front of each centre flower.
+const FIELDS = [
+  { name: 'desktop', build: desktop, corridor: 1.6, halfWidth: 9 },
+  { name: 'phone', build: phone, corridor: 1.125, halfWidth: 4.5 },
+];
 
 test('places the requested number of flowers with one tall centre flower', () => {
   const field = desktop();
@@ -13,28 +19,46 @@ test('places the requested number of flowers with one tall centre flower', () =>
 });
 
 test('works for the phone count too', () => {
-  assert.equal(layoutField({ count: 25, halfWidth: 4.5 }).length, 25);
+  assert.equal(phone().length, 25);
 });
 
 test('is the same on every load', () => {
   assert.deepEqual(desktop(), desktop());
 });
 
-test('keeps the space in front of the centre flower clear', () => {
-  assert.ok(desktop().slice(1).every((f) => !(Math.abs(f.x) < 1.6 && f.z > -0.8)));
-});
+for (const { name, build, corridor, halfWidth } of FIELDS) {
+  test(`${name}: keeps the space in front of the centre flower clear`, () => {
+    assert.ok(build().slice(1).every((f) => !(Math.abs(f.x) < corridor && f.z > -0.8)));
+  });
 
-test('stays inside the field width', () => {
-  assert.ok(desktop().every((f) => Math.abs(f.x) <= 9));
-});
+  test(`${name}: keeps flowers spaced apart`, () => {
+    const others = build().slice(1);
+    others.forEach((a, i) => {
+      others.slice(i + 1).forEach((b) => assert.ok(Math.hypot(a.x - b.x, a.z - b.z) >= 0.9));
+    });
+  });
 
-test('grows front to back and finishes by 7 seconds', () => {
-  const others = desktop().slice(1);
-  assert.ok(others[0].delay < 1);
-  assert.ok(others[0].z > others.at(-1).z);
-  assert.ok(others.every((f, i) => i === 0 || f.delay >= others[i - 1].delay));
-  assert.ok(others.every((f) => f.delay + f.duration <= 7));
-});
+  test(`${name}: stays inside the field width`, () => {
+    assert.ok(build().every((f) => Math.abs(f.x) <= halfWidth));
+  });
+
+  test(`${name}: sprouts near the front, on both sides of the centre, right away`, () => {
+    // Close enough to the middle and to the camera side to be in frame on a narrow screen.
+    const early = build()
+      .slice(1)
+      .filter((f) => f.delay <= 0.15 && Math.abs(f.x) <= corridor + 0.5 && f.z >= -0.5 && f.z <= 1.5);
+    assert.ok(early.length >= 4);
+    assert.ok(early.some((f) => f.x < 0) && early.some((f) => f.x > 0));
+  });
+
+  test(`${name}: grows front to back and finishes by 7 seconds`, () => {
+    const others = build().slice(1);
+    assert.ok(others[0].delay < 1);
+    assert.ok(others[0].z > others.at(-1).z);
+    assert.ok(others.every((f, i) => i === 0 || f.delay >= others[i - 1].delay));
+    assert.ok(others.every((f) => f.delay + f.duration <= 7));
+  });
+}
 
 test('centre flower blooms last, ending at 9 seconds', () => {
   const [centre] = desktop();
