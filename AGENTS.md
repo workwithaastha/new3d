@@ -31,6 +31,7 @@ npm install
 npm run dev       # Vite dev server
 npm run build     # Production build to dist/
 npm run preview   # Serve dist/ locally
+npm test          # Node tests in tests/ (intro timeline and field layout)
 ```
 
 ## Structure (target)
@@ -43,10 +44,11 @@ npm run preview   # Serve dist/ locally
 ├── src/
 │   ├── main.js            entry for every page: boots scroll, 3D, transitions, UI, then page module
 │   ├── core/              lenis + gsap setup, nav, reduced-motion + WebGL capability checks
-│   ├── three/             renderer singleton, shared materials/palette, scenes/<page>.js
+│   ├── three/             renderer singleton, shared materials/palette, sunflower field, scenes/<page>.js and intro.js
 │   ├── pages/             per-page scroll choreography (<page>.js), selected by body[data-page]
-│   ├── ui/                reusable behaviors (split text, magnetic buttons, counters, tilt, filter)
-│   └── styles/            tokens.css, base.css, layout.css, components.css, pages/<page>.css
+│   ├── ui/                reusable behaviors (split text, magnetic buttons, counters, tilt, filter), sunflower intro controller
+│   └── styles/            tokens.css, base.css, layout.css, components.css, intro.css, pages/<page>.css
+├── tests/                 node:test files for the pure intro modules
 ├── .github/workflows/     deploy.yml (Pages)
 └── web-dev-skills/        optional local reference material, gitignored, never shipped (absent in a fresh clone)
 ```
@@ -61,7 +63,7 @@ Live site: `https://workwithaastha.github.io/new3d/`. `vite.config.js` has `base
 - **Page identity:** `<body data-page="...">` selects the page module in `src/pages/` and the 3D scene in `src/three/scenes/`, and drives the active nav link.
 - **One WebGL canvas** (`#webgl`, fixed, behind content). Scenes are lazy-imported per page so Three.js code for other pages is never loaded.
 - **Styling:** CSS only, no inline `<style>` blocks, no inline `style=""` except values set by JS animation. Tokens in `src/styles/tokens.css` (OKLCH). Dark theme only (no light theme or toggle).
-- **Accent lock:** coral is the only UI accent. Mint appears only as a lighting tint inside 3D scenes.
+- **Accent lock:** coral is the only UI accent. Mint appears only as a lighting tint inside 3D scenes; yellow, brown, and green only in the sunflower intro scene.
 - **Radius system:** buttons/tags full-pill, cards and media 14px, nothing larger.
 - **Motion rules:** animate `transform`/`opacity` (and shader uniforms) only. UI transitions under 300ms with `cubic-bezier(0.23, 1, 0.32, 1)`. Scroll-scrubbed motion may be longer. One exception: the About gallery panels animate `flex-grow` (Skiper 52 hover expand).
 - **Reduced motion is mandatory:** `prefers-reduced-motion: reduce` disables Lenis, scrubbed 3D camera moves, and split-text; content must render fully visible with no animation.
@@ -87,6 +89,15 @@ Live site: `https://workwithaastha.github.io/new3d/`. `vite.config.js` has `base
 ## 3D butterfly
 
 `src/three/butterfly.js`: procedural butterfly (shape-geometry wings on hinges, shader with coral gradient, veins, edge spots, mint shimmer). It keeps the old blob uniform names: `uAmp` = wing reach, `uFreq` = beat rate, `uRimStrength` = edge glow, `uOpacity`. Wings beat faster with scroll velocity. `scenes/ambient.js` flies it along a scroll `path` (camera-relative CatmullRom, `mobilePath` below 768px, optional pointer `lean`) and fades it to 35% while crossing mid-screen. Home keeps its station tweens instead of a path. Each page sets its own `colors` (wing, base, edge glow): home coral, about monarch orange, skills blue morpho, projects violet, certifications gold, contact emerald.
+
+## Sunflower intro
+
+`src/ui/intro.js` opens it on the first home visit of a session (`<html data-intro>`, session key `astha-intro`; the head script adds `intro-open`), then hands the shared canvas and renderer (`src/three/renderer.js`) to the home scene, which starts only after the intro closes. It closes on Skip, Escape, or Enter (shown at 9.4 s). While it is open the nav, main, and footer are inert and scroll is locked.
+
+- Timing, camera limits, and the low frame rate rule: `src/three/intro-timeline.js`. Placement: `src/three/sunfield-layout.js`. Both are pure and have tests (`npm test`).
+- Growth, sway, and gaze run in the vertex shader in `src/three/sunflower.js`; `src/three/sunfield.js` instances it as high and low detail meshes. Camera and butterfly: `src/three/scenes/intro.js` (60 flowers, 25 on phones and low-power machines).
+- Skipped without hardware WebGL. Closed if not ready in 3 s (counted only while the tab is visible), on a load or render error, or on context loss. Reduced motion shows a still, grown field with Enter at once.
+- The head script removes the overlay after 3.5 s if `main.js` never starts the intro. If the app does not finish starting after the intro closes, `reveal-fallback` shows the content.
 
 ## Content source
 

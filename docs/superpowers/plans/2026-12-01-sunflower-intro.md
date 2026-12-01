@@ -1210,3 +1210,14 @@ Expected: both succeed.
 git add README.md AGENTS.md src
 git commit -m "docs(intro): document sunflower intro and tune"
 ```
+
+## Changes made during implementation
+
+The code blocks above are the plan as written. Where they differ, the code in the repository is current.
+
+- **Front flowers moved forward, front row added** (`src/three/sunfield-layout.js`): `Z_FRONT` went from 3.5 to 1.5 because nearer ground is below the camera frame. Four front row flowers are placed first, just beside the centre corridor, with delays of 0 to 0.15 s, so the opening seconds show sprouts on desktop and phone.
+- **Fog colour:** `#130d0b`, the CSS `--bg` value, so fogged parts melt into the page. It lives in `palette.fog`.
+- **Seed depth:** the seed dome in `src/three/sunflower.js` is `0.035 + (1 - k * k) * 0.015` (planned factor 0.05).
+- **Nav fix** (`src/core/nav.js`): closing an already closed menu no longer releases a scroll lock held by the intro.
+- **Review fixes:** content is revealed if the app fails to start after the intro closes, a cleanup error cannot leave the overlay up, the 3 s ready limit runs only while the tab is visible, and the tests cover more mid-range values, the depth order of the wave, and the low-power field.
+- **Software WebGL check** (`src/core/env.js`): the Windows software renderer ("Microsoft Basic Render Driver") now counts as software, so those machines get no intro and no 3D.
