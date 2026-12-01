@@ -13,6 +13,7 @@ import {
   initTilt,
   initMarquee,
 } from './ui/motion.js';
+import { runIntro } from './ui/intro.js';
 
 const pageModules = {
   home: () => import('./pages/home.js'),
@@ -42,8 +43,11 @@ const idle = () =>
     if (document.readyState === 'complete') go();
     else window.addEventListener('load', go, { once: true });
   });
+// The page scene waits for the intro, which uses the same canvas.
+const intro = runIntro({ env, scroll });
 const engine = env.webgl
-  ? idle()
+  ? intro
+      .then(idle)
       .then(() => import('./three/engine.js'))
       .then(({ startEngine }) => startEngine({ page, env, scroll }))
       .catch((err) => {
@@ -51,6 +55,8 @@ const engine = env.webgl
         return null;
       })
   : Promise.resolve(null);
+
+await intro;
 
 const loading = document.documentElement.classList.contains('is-loading');
 if (loading) scroll.lock();

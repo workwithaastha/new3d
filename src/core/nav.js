@@ -11,6 +11,8 @@ export function initNav({ lockScroll, unlockScroll } = {}) {
   const menu = nav.querySelector('#site-menu');
 
   const setOpen = (open) => {
+    // Closing a closed menu must not release a scroll lock held by someone else.
+    if (!open && !nav.classList.contains('menu-open')) return;
     nav.classList.toggle('menu-open', open);
     toggle?.setAttribute('aria-expanded', String(open));
     toggle?.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');

@@ -30,6 +30,7 @@ export async function createIntro({ canvas, env }) {
   const away = new THREE.Vector3(-1.5, 2.5, 3);
 
   let radius = 8.5;
+  let drawn = false;
   const resize = () => {
     const w = window.innerWidth;
     const h = window.innerHeight;
@@ -66,6 +67,7 @@ export async function createIntro({ canvas, env }) {
     butterfly.flap(time + leaving, leaving);
 
     renderer.render(scene, camera);
+    drawn = true;
   };
 
   resize();
@@ -85,7 +87,8 @@ export async function createIntro({ canvas, env }) {
         obj.geometry?.dispose();
         obj.material?.dispose();
       });
-      renderer.clear();
+      // A scene that finished too late never drew; clearing would wipe the page scene.
+      if (drawn) renderer.clear();
     },
   };
 }

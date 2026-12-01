@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-intro>
 <head>
 <!-- @include head -->
 <title>Astha Shukla | Digital Marketing Intern Portfolio</title>
@@ -33,6 +33,12 @@
 </script>
 </head>
 <body data-page="home">
+<div class="intro-gate" role="dialog" aria-modal="true" aria-label="Welcome" data-intro-gate>
+  <div class="intro-gate__backdrop"></div>
+  <p class="visually-hidden">A field of sunflowers is growing.</p>
+  <button class="btn btn--ghost intro-gate__skip" type="button" data-intro-skip>Skip</button>
+  <button class="btn btn--primary intro-gate__enter" type="button" data-intro-enter hidden>Enter</button>
+</div>
 <!-- @include nav -->
 
 <main id="main">

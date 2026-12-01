@@ -1,0 +1,101 @@
+/* Sunflower intro. Layers: backdrop, then the shared canvas, then the buttons. */
+
+.intro-gate {
+  display: none;
+}
+
+.intro-open .intro-gate {
+  display: block;
+}
+
+.intro-gate__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-intro);
+  background: var(--bg);
+  touch-action: none;
+}
+
+.intro-open #webgl {
+  z-index: calc(var(--z-intro) + 1);
+  opacity: 0;
+  transition: opacity 600ms var(--ease-out);
+}
+
+.intro-open.intro-ready #webgl {
+  opacity: 1;
+}
+
+.intro-gate__skip,
+.intro-gate__enter {
+  position: fixed;
+  z-index: calc(var(--z-intro) + 2);
+}
+
+.intro-gate__skip {
+  top: var(--space-4);
+  right: var(--gutter);
+}
+
+.intro-gate__enter {
+  bottom: max(var(--space-7), env(safe-area-inset-bottom));
+  left: 50%;
+  min-width: 180px;
+  transform: translateX(-50%);
+  animation: intro-rise 500ms var(--ease-out) both;
+}
+
+.intro-gate__enter[hidden] {
+  display: none;
+}
+
+.intro-gate__enter:active {
+  transform: translateX(-50%) scale(0.97);
+}
+
+.intro-gate__backdrop {
+  transition: opacity 600ms var(--ease-out);
+}
+
+/* Keeps the button hover and press transitions next to the fade out. */
+.intro-gate__skip,
+.intro-gate__enter {
+  transition:
+    opacity 600ms var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.intro-open.intro-leaving #webgl,
+.intro-leaving .intro-gate__backdrop,
+.intro-leaving .intro-gate__skip,
+.intro-leaving .intro-gate__enter {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Focus lands here when the intro closes; a ring around the whole page is noise. */
+#main:focus {
+  outline: none;
+}
+
+@keyframes intro-rise {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-gate__enter {
+    animation: none;
+  }
+
+  .intro-open #webgl,
+  .intro-gate__backdrop,
+  .intro-gate__skip,
+  .intro-gate__enter {
+    transition: none;
+  }
+}

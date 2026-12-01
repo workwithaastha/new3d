@@ -16,11 +16,15 @@
     root.classList.add('js');
     var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     try {
-      if (!still && !sessionStorage.getItem('astha-visited')) root.classList.add('is-loading');
+      if (root.hasAttribute('data-intro') && !sessionStorage.getItem('astha-intro')) root.classList.add('intro-open');
+      else if (!still && !sessionStorage.getItem('astha-visited')) root.classList.add('is-loading');
       if (!still && sessionStorage.getItem('astha-curtain') === '1') root.classList.add('curtain-in');
     } catch (e) {}
     setTimeout(function () {
-      if (!root.classList.contains('app-ready')) root.classList.add('reveal-fallback');
+      var playing = root.classList.contains('intro-open') && root.classList.contains('intro-started');
+      if (playing || root.classList.contains('app-ready')) return;
+      root.classList.remove('intro-open');
+      root.classList.add('reveal-fallback');
     }, 3500);
   })();
 </script>
