@@ -1,22 +1,12 @@
 /** Seeded flower placement for the intro field. Pure, so it can be tested in Node. */
 
+import { random } from './random.js';
+
 // Nearer than this the ground is below the camera frame, so sprouts would be missed.
 const Z_FRONT = 1.5;
 const Z_BACK = -13;
 // Placed first, just beside the centre corridor, so the opening seconds show sprouts even on a phone.
 const FRONT_ROW = 4;
-
-/** Small seeded generator (mulberry32), so the field looks the same every visit. */
-function random(seed) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 export function layoutField({ count, halfWidth, seed = 7 }) {
   const rand = random(seed);

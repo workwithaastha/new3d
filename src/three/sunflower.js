@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { WIND_GLSL } from './wind.js';
 
 /**
  * One sunflower as a single merged geometry. Every vertex knows which part it
@@ -133,6 +134,7 @@ float ease(float a, float b, float x) {
   return smoothstep(0.0, 1.0, clamp((x - a) / (b - a), 0.0, 1.0));
 }
 
+${WIND_GLSL}
 vec3 turn(vec3 v, float pitch, float yaw) {
   float cp = cos(pitch), sp = sin(pitch), cy = cos(yaw), sy = sin(yaw);
   v = vec3(v.x, v.y * cp - v.z * sp, v.y * sp + v.z * cp);
@@ -174,8 +176,7 @@ void main() {
   }
 
   float bend = clamp(p.y / height, 0.0, 1.2);
-  p.x += sin(uTime * 0.9 + iAnim.z) * 0.06 * bend * bend * uSway;
-  p.z += cos(uTime * 0.7 + iAnim.z) * 0.03 * bend * bend * uSway;
+  p.xz += windOffset(iPlace.xy, uTime, iAnim.z) * bend * bend * uSway;
 
   vec3 world = p * iPlace.w + vec3(iPlace.x, 0.0, iPlace.y);
   vec4 mv = viewMatrix * vec4(world, 1.0);

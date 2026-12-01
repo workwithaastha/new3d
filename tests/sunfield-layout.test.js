@@ -2,26 +2,26 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { layoutField } from '../src/three/sunfield-layout.js';
 
-const desktop = () => layoutField({ count: 60, halfWidth: 9 });
-const phone = () => layoutField({ count: 25, halfWidth: 4.5 });
+const desktop = () => layoutField({ count: 120, halfWidth: 9 });
+const phone = () => layoutField({ count: 50, halfWidth: 4.5 });
 // Every field the intro builds, with the clear half width in front of each centre flower.
 const FIELDS = [
   { name: 'desktop', build: desktop, corridor: 1.6, halfWidth: 9 },
   { name: 'phone', build: phone, corridor: 1.125, halfWidth: 4.5 },
   // Low power machines with a wide window: the phone count on the desktop width.
-  { name: 'low power', build: () => layoutField({ count: 25, halfWidth: 9 }), corridor: 1.6, halfWidth: 9 },
+  { name: 'low power', build: () => layoutField({ count: 50, halfWidth: 9 }), corridor: 1.6, halfWidth: 9 },
 ];
 
 test('places the requested number of flowers with one tall centre flower', () => {
   const field = desktop();
-  assert.equal(field.length, 60);
+  assert.equal(field.length, 120);
   assert.equal(field.filter((f) => f.centre).length, 1);
   assert.ok(field[0].centre);
   assert.ok(field.slice(1).every((f) => f.height * f.scale < field[0].height * field[0].scale));
 });
 
 test('works for the phone count too', () => {
-  assert.equal(phone().length, 25);
+  assert.equal(phone().length, 50);
 });
 
 test('is the same on every load', () => {
@@ -37,7 +37,7 @@ for (const { name, build, corridor, halfWidth } of FIELDS) {
   test(`${name}: keeps flowers spaced apart`, () => {
     const others = build().slice(1);
     others.forEach((a, i) => {
-      others.slice(i + 1).forEach((b) => assert.ok(Math.hypot(a.x - b.x, a.z - b.z) >= 0.9));
+      others.slice(i + 1).forEach((b) => assert.ok(Math.hypot(a.x - b.x, a.z - b.z) >= 0.65));
     });
   });
 

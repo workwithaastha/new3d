@@ -6,7 +6,7 @@ A six-page portfolio for Astha Shukla, Digital Marketing Intern and BBA Marketin
 
 | Page | What happens |
 | --- | --- |
-| `index.html` | Opens with a 10 second 3D sunflower field that follows the mouse or a touch drag (first visit per session, with Skip and Escape) and ends on an Enter button. Then a 3D butterfly that flies between sections as you scroll and changes its wing beat for each focus area. Also: a statement whose words light up as you scroll, and a tools marquee that speeds up with scroll speed |
+| `index.html` | Opens with a 10 second 3D sunflower field with grass and a slow wind, which follows the mouse or a touch drag (click the butterfly and it follows the cursor for 5 seconds) (first visit per session, with Skip and Escape) and ends on an Enter button. Then a 3D butterfly that flies between sections as you scroll and changes its wing beat for each focus area. Also: a statement whose words light up as you scroll, and a tools marquee that speeds up with scroll speed |
 | `about.html` | Education timeline whose line fills as you scroll, strengths that light up in order, portrait parallax |
 | `skills.html` | 3D sphere of skill labels that sticks beside the lists and highlights the group in view |
 | `projects.html` | Stacked case studies that tilt in from 3D and shrink back under the next one, with a filter |

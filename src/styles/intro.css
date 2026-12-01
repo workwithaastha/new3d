@@ -57,6 +57,35 @@
   transition: opacity 600ms var(--ease-out);
 }
 
+/* A round hit area centred on the butterfly; JavaScript moves it. */
+.intro-gate__fly {
+  position: fixed;
+  top: -48px;
+  left: -48px;
+  z-index: calc(var(--z-intro) + 2);
+  width: 96px;
+  height: 96px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  touch-action: none;
+}
+
+.intro-gate__fly[hidden] {
+  display: none;
+}
+
+.intro-gate__fly span {
+  position: absolute;
+  bottom: calc(100% + var(--space-7));
+  left: 50%;
+  translate: -50% 0;
+  color: var(--text-muted);
+  font-size: var(--step--1);
+  font-weight: 700;
+  white-space: nowrap;
+  animation: intro-rise 500ms var(--ease-out) both;
+}
+
 /* Keeps the button hover and press transitions next to the fade out. */
 .intro-gate__skip,
 .intro-gate__enter {
@@ -70,7 +99,8 @@
 .intro-open.intro-leaving #webgl,
 .intro-leaving .intro-gate__backdrop,
 .intro-leaving .intro-gate__skip,
-.intro-leaving .intro-gate__enter {
+.intro-leaving .intro-gate__enter,
+.intro-leaving .intro-gate__fly {
   opacity: 0;
   pointer-events: none;
 }

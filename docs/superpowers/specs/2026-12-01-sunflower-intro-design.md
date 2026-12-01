@@ -89,6 +89,13 @@ The intro needs Three.js before first content is seen, so the mobile Lighthouse 
 
 `npm run build`, then check in a browser: desktop and phone widths, mouse and touch movement, Skip during growth, Enter at the end, second visit in the same session, reduced motion, WebGL off, slow network, keyboard only. Run Lighthouse on mobile.
 
+## Added on 2026-12-02
+
+- Flower count doubled: 120 on desktop, 50 on phones and low-power devices.
+- Green grass in tufts, growing in the first seconds. Green stays inside the 3D scene.
+- A slow wind with travelling gusts moves flowers and grass together. Off under reduced motion.
+- Once landed, the butterfly can be clicked or tapped (also by keyboard). It follows the cursor or finger for 5 seconds while the view holds still, then flies back and can be clicked again. A "Tap the butterfly" hint shows while it rests. Off under reduced motion.
+
 ## Out of scope
 
 Sound, downloaded 3D models, replaying the intro from the menu, the 404 page.

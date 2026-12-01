@@ -1,4 +1,5 @@
 import { DURATION, ENTER_AT, shouldThin } from '../three/intro-timeline.js';
+import { createChase } from '../three/butterfly-chase.js';
 
 const READY_LIMIT = 3000;
 const LEAVE_MS = 700;
@@ -43,6 +44,7 @@ export function runIntro({ env, scroll }) {
   root.classList.add('intro-started');
   const skip = gate.querySelector('[data-intro-skip]');
   const enter = gate.querySelector('[data-intro-enter]');
+  const fly = gate.querySelector('[data-intro-fly]');
   const behind = document.querySelectorAll('.skip-link, .site-nav, main, .site-footer');
   behind.forEach((el) => (el.inert = true));
   scroll.lock();
@@ -53,6 +55,9 @@ export function runIntro({ env, scroll }) {
     const on = (target, type, fn) => target.addEventListener(type, fn, { signal: listeners.signal });
     const pointer = { x: 0, y: 0 };
     const target = { x: 0, y: 0 };
+    // Where a chasing butterfly flies to: above centre until the visitor moves.
+    const cursor = { x: 0, y: 0.3 };
+    const chase = createChase();
     let scene = null;
     let frame = 0;
     let last = 0;
@@ -107,7 +112,17 @@ export function runIntro({ env, scroll }) {
     const draw = (dt) => {
       if (done) return;
       const gone = leaveStart ? Math.min(1, (performance.now() - leaveStart) / LEAVE_MS) : 0;
-      scene.render({ time, dt, pointer, leaving: gone });
+      scene.render({ time, dt, pointer, cursor, chase, leaving: gone });
+    };
+
+    /** Keeps the invisible button over the butterfly while it sits on the flower. */
+    const placeFly = () => {
+      if (done) return;
+      const ready = !env.reducedMotion && !leaving && time >= ENTER_AT && chase.state === 'resting';
+      fly.hidden = !ready;
+      if (!ready) return;
+      const { x, y } = scene.butterflyScreen();
+      fly.style.transform = `translate(${x}px, ${y}px)`;
     };
 
     const slow = env.mobile || env.lowPower;
@@ -121,6 +136,7 @@ export function runIntro({ env, scroll }) {
       if (document.hidden) return;
       const dt = Math.max(0, Math.min(elapsed, 0.25));
       time += dt;
+      chase.update(dt);
       frames += 1;
       if (!checked && time >= CHECK_AFTER) {
         checked = true;
@@ -132,6 +148,7 @@ export function runIntro({ env, scroll }) {
       if (!leaving && time >= ENTER_AT) showEnter();
       try {
         draw(dt);
+        placeFly();
       } catch (err) {
         console.warn('Intro stopped:', err);
         finish();
@@ -141,11 +158,19 @@ export function runIntro({ env, scroll }) {
     // Mouse position steers directly; touch steers by dragging.
     let drag = null;
     const clamp = (v) => Math.max(-1, Math.min(1, v));
+    const aim = (e) => {
+      cursor.x = (e.clientX / window.innerWidth) * 2 - 1;
+      cursor.y = -((e.clientY / window.innerHeight) * 2 - 1);
+    };
     on(window, 'pointerdown', (e) => {
+      aim(e);
       if (e.pointerType !== 'mouse') drag = { x: e.clientX, y: e.clientY };
     });
     on(window, 'pointermove', (e) => {
       if (env.reducedMotion) return;
+      aim(e);
+      // The view holds still during a chase, so the butterfly tracks the cursor.
+      if (chase.state === 'following') return;
       if (e.pointerType === 'mouse') {
         target.x = (e.clientX / window.innerWidth) * 2 - 1;
         target.y = -((e.clientY / window.innerHeight) * 2 - 1);
@@ -168,6 +193,15 @@ export function runIntro({ env, scroll }) {
     on(canvas, 'webglcontextlost', finish);
     on(skip, 'click', leave);
     on(enter, 'click', leave);
+    on(fly, 'click', () => {
+      if (leaving || !chase.start()) return;
+      // Hold the view where it is now.
+      target.x = pointer.x;
+      target.y = pointer.y;
+      // The button hides during the flight, so keyboard focus moves to Enter.
+      enter.focus({ preventScroll: true });
+      fly.hidden = true;
+    });
 
     // The ready limit only counts while the tab is visible, so a background tab keeps its intro.
     const limitReady = () => {

@@ -95,7 +95,8 @@ Live site: `https://workwithaastha.github.io/new3d/`. `vite.config.js` has `base
 `src/ui/intro.js` opens it on the first home visit of a session (`<html data-intro>`, session key `astha-intro`; the head script adds `intro-open`), then hands the shared canvas and renderer (`src/three/renderer.js`) to the home scene, which starts only after the intro closes. It closes on Skip, Escape, or Enter (shown at 9.4 s). While it is open the nav, main, and footer are inert and scroll is locked.
 
 - Timing, camera limits, and the low frame rate rule: `src/three/intro-timeline.js`. Placement: `src/three/sunfield-layout.js`. Both are pure and have tests (`npm test`).
-- Growth, sway, and gaze run in the vertex shader in `src/three/sunflower.js`; `src/three/sunfield.js` instances it as high and low detail meshes. Camera and butterfly: `src/three/scenes/intro.js` (60 flowers, 25 on phones and low-power machines).
+- Growth, sway, and gaze run in the vertex shader in `src/three/sunflower.js`; `src/three/sunfield.js` instances it as high and low detail meshes. Camera and butterfly: `src/three/scenes/intro.js` (120 flowers and 5400 grass blades, 50 and 1800 on phones and low-power machines).
+- Grass: `src/three/grass.js` and `grass-layout.js`. Wind: `src/three/wind.js` (the JS and GLSL copies must match). Butterfly click and 5 s follow: `src/three/butterfly-chase.js` with the invisible `[data-intro-fly]` button; off under reduced motion.
 - Skipped without hardware WebGL. Closed if not ready in 3 s (counted only while the tab is visible), on a load or render error, or on context loss. Reduced motion shows a still, grown field with Enter at once.
 - The head script removes the overlay after 3.5 s if `main.js` never starts the intro. If the app does not finish starting after the intro closes, `reveal-fallback` shows the content.
 
