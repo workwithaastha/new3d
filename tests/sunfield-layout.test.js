@@ -4,10 +4,12 @@ import { layoutField } from '../src/three/sunfield-layout.js';
 
 const desktop = () => layoutField({ count: 60, halfWidth: 9 });
 const phone = () => layoutField({ count: 25, halfWidth: 4.5 });
-// Both fields the intro builds, with the clear half width in front of each centre flower.
+// Every field the intro builds, with the clear half width in front of each centre flower.
 const FIELDS = [
   { name: 'desktop', build: desktop, corridor: 1.6, halfWidth: 9 },
   { name: 'phone', build: phone, corridor: 1.125, halfWidth: 4.5 },
+  // Low power machines with a wide window: the phone count on the desktop width.
+  { name: 'low power', build: () => layoutField({ count: 25, halfWidth: 9 }), corridor: 1.6, halfWidth: 9 },
 ];
 
 test('places the requested number of flowers with one tall centre flower', () => {
@@ -27,6 +29,7 @@ test('is the same on every load', () => {
 });
 
 for (const { name, build, corridor, halfWidth } of FIELDS) {
+  const count = build().length;
   test(`${name}: keeps the space in front of the centre flower clear`, () => {
     assert.ok(build().slice(1).every((f) => !(Math.abs(f.x) < corridor && f.z > -0.8)));
   });
@@ -57,6 +60,16 @@ for (const { name, build, corridor, halfWidth } of FIELDS) {
     assert.ok(others[0].z > others.at(-1).z);
     assert.ok(others.every((f, i) => i === 0 || f.delay >= others[i - 1].delay));
     assert.ok(others.every((f) => f.delay + f.duration <= 7));
+  });
+
+  test(`${name}: delays the wave by depth`, () => {
+    // The front row starts before 0.2 s. After it, a deeper flower may only start
+    // earlier than a nearer one by the random jitter of up to 0.2 s.
+    const wave = build().slice(1).filter((f) => f.delay >= 0.2);
+    assert.ok(wave.length >= count - 1 - 8);
+    wave.forEach((near) => {
+      wave.filter((far) => far.z < near.z).forEach((far) => assert.ok(far.delay >= near.delay - 0.2));
+    });
   });
 }
 

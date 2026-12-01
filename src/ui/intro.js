@@ -3,6 +3,7 @@ import { DURATION, ENTER_AT, shouldThin } from '../three/intro-timeline.js';
 const READY_LIMIT = 3000;
 const LEAVE_MS = 700;
 const CHECK_AFTER = 3;
+const REVEAL_LIMIT = 1000;
 
 function remember() {
   try {
@@ -26,7 +27,8 @@ function skipIntro(root, env) {
 
 /**
  * Runs the home page intro. Resolves once the page behind it is revealed:
- * true if the intro was shown, false if this visit has none.
+ * true if the overlay opened, even when it then timed out or failed before
+ * drawing, false if this visit never opened it.
  */
 export function runIntro({ env, scroll }) {
   const root = document.documentElement;
@@ -60,6 +62,7 @@ export function runIntro({ env, scroll }) {
     let checked = false;
     let done = false;
     let leaving = false;
+    let timeout = 0;
 
     const finish = () => {
       if (done) return;
@@ -67,7 +70,11 @@ export function runIntro({ env, scroll }) {
       clearTimeout(timeout);
       cancelAnimationFrame(frame);
       listeners.abort();
-      scene?.dispose();
+      try {
+        scene?.dispose();
+      } catch (err) {
+        console.warn('Intro cleanup failed:', err);
+      }
       remember();
       behind.forEach((el) => (el.inert = false));
       root.classList.remove('intro-open', 'intro-ready', 'intro-leaving');
@@ -75,6 +82,10 @@ export function runIntro({ env, scroll }) {
       const main = document.getElementById('main');
       main?.setAttribute('tabindex', '-1');
       main?.focus({ preventScroll: true });
+      // The head fallback has already passed: if the app never finishes starting, show the content.
+      setTimeout(() => {
+        if (!root.classList.contains('app-ready')) root.classList.add('reveal-fallback');
+      }, REVEAL_LIMIT);
       resolve(true);
     };
 
@@ -158,7 +169,13 @@ export function runIntro({ env, scroll }) {
     on(skip, 'click', leave);
     on(enter, 'click', leave);
 
-    const timeout = setTimeout(finish, READY_LIMIT);
+    // The ready limit only counts while the tab is visible, so a background tab keeps its intro.
+    const limitReady = () => {
+      clearTimeout(timeout);
+      if (!done && !scene && !document.hidden) timeout = setTimeout(finish, READY_LIMIT);
+    };
+    on(document, 'visibilitychange', limitReady);
+    limitReady();
 
     import('../three/scenes/intro.js')
       // After a skip or timeout the renderer belongs to the page scene: do not start.

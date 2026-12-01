@@ -2,8 +2,8 @@
 
 /**
  * True only for hardware-accelerated WebGL. Software rasterizers (SwiftShader,
- * llvmpipe) make every frame a long main-thread task, so those devices get the
- * CSS backdrop instead. `?webgl=force` overrides for testing.
+ * llvmpipe, Windows Basic Render) make every frame a long main-thread task, so
+ * those devices get the CSS backdrop instead. `?webgl=force` overrides for testing.
  */
 function hasWebGL() {
   try {
@@ -14,7 +14,7 @@ function hasWebGL() {
     const info = gl.getExtension('WEBGL_debug_renderer_info');
     const renderer = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
     gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return !/swiftshader|llvmpipe|softpipe|software/i.test(renderer);
+    return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(renderer);
   } catch {
     return false;
   }

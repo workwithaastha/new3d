@@ -19,7 +19,7 @@ export async function createIntro({ canvas, env }) {
 
   const field = createSunfield(layoutField({ count: small ? 25 : 60, halfWidth: env.mobile ? 4.5 : 9 }));
   // Matches the CSS --bg token, so fogged parts melt into the page instead of showing as silhouettes.
-  field.uniforms.uFogColor.value.set('#130d0b');
+  field.uniforms.uFogColor.value.set(palette.fog);
   field.uniforms.uSway.value = env.reducedMotion ? 0 : 1;
   scene.add(field.group);
 

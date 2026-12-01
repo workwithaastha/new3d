@@ -4,5 +4,5 @@ export const palette = {
   coralDeep: '#b8402e',
   mint: '#7fd6c8',
   particle: '#ffb8aa',
-  fog: '#1b1614',
+  fog: '#130d0b',
 };
